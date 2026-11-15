@@ -3,6 +3,15 @@
 @import 'components';
 @import 'prefnotes';
 @import 'memo';
+@import 'wakuwaku';
+
+:root {
+  --waku-accent: #b7950b;
+}
+
+.waku-rank {
+  margin-bottom: 16px;
+}
 :root {
   --memo-accent: #8a6500;
 }

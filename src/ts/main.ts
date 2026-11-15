@@ -16,6 +16,8 @@ import {
 } from './ui';
 import { initPrefNotes, PREF_PEN_ICON } from './prefnotes-ui';
 import { submitFeedback } from './feedback';
+import { announceRankUp, renderRankCard } from './wakuwaku';
+import { XP_HINT, computeRank } from './kurabe-waku';
 import { initClickTracking, track } from './analytics';
 import { initTextareas, makeInlineEditable, renderMemoView } from './memo-ui';
 
@@ -160,11 +162,14 @@ onAuthChange((user) => {
 
     unsub = subscribeTastings(currentUid, (list) => {
       tastings = list;
+      tastingsLoaded = true;
       renderAll();
     });
   } else {
     currentUid = null;
     tastings = [];
+    tastingsLoaded = false;
+    document.getElementById('rank-box')?.classList.add('hidden');
     currentId = null;
     loginScreen.classList.remove('hidden');
     appEl.classList.add('hidden');
@@ -774,7 +779,19 @@ championListEl.addEventListener('click', (e) => {
 // ============================================================
 // Render all
 // ============================================================
+// ランク（称号）。比べ会が読み込まれてから判定する（読み込み前の0件で保存してしまわないため）
+let tastingsLoaded = false;
+
+function renderRank(): void {
+  const box = document.getElementById('rank-box');
+  if (!box || !currentUid || !tastingsLoaded) return;
+  const r = computeRank(tastings);
+  renderRankCard(box, r, XP_HINT);
+  announceRankUp(`kurabe-rank-${currentUid}`, r, true, `Lv.${r.level} になりました。比べるほどに、自分の一番が見えてきます。`);
+}
+
 function renderAll(): void {
+  renderRank();
   renderList();
   renderChampions();
   if (!views.detail.classList.contains('hidden')) renderDetail();
