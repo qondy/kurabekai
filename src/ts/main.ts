@@ -1,4 +1,6 @@
 import { onAuthChange, loginWithGoogle, logout } from './auth';
+import { initChamp } from './champ-ui';
+import { parseIchibanExport, importIchiban } from './champ';
 import {
   Tasting, Mode, Entry,
   subscribeTastings, addTasting, updateTasting, deleteTasting,
@@ -44,6 +46,7 @@ const views: Record<string, HTMLElement> = {
   create: $('create-view'),
   detail: $('detail-view'),
   champions: $('champions-view'),
+  champ: $('champ-view'),
   prefnotes: $('prefnote-section'),
 };
 
@@ -123,6 +126,50 @@ const prefNotes = initPrefNotes({
   manageVisibility: false,
 });
 
+// マイ一番（旧アプリ「一番調味」）。好みノートはジャンル別にせず、くらべ会の好みノートにまとめる
+const champ = initChamp({
+  showToast,
+  confirmDelete: (title, text, onConfirm) => openConfirmDialog(title, text, '削除する', onConfirm),
+  onSelectGenre: () => undefined,
+});
+
+// 一番調味からの引っ越し
+{
+  const importText = $<HTMLTextAreaElement>('champ-import-text');
+  const importFile = $<HTMLInputElement>('champ-import-file');
+  const importBtn = $<HTMLButtonElement>('champ-import-btn');
+  importFile.addEventListener('change', async () => {
+    const file = importFile.files?.[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) { showToast('ファイルが大きすぎます'); return; }
+    importText.value = await file.text();
+    showToast('ファイルを読み込みました。「取り込む」を押してください');
+  });
+  importBtn.addEventListener('click', async () => {
+    if (!currentUid || importBtn.disabled) return;
+    let data: ReturnType<typeof parseIchibanExport>;
+    try {
+      data = parseIchibanExport(importText.value.trim());
+    } catch (err) {
+      showToast((err as Error).message);
+      return;
+    }
+    importBtn.disabled = true;
+    try {
+      const r = await importIchiban(currentUid, data);
+      importText.value = '';
+      importFile.value = '';
+      showToast(r.genres === 0 && r.skipped > 0
+        ? 'このデータはすでに取り込み済みです'
+        : `ジャンル${r.genres}件・対戦${r.matches}件・好みノート${r.notes}件を取り込みました${r.skipped ? `（取り込み済み${r.skipped}件は省略）` : ''}`);
+    } catch {
+      showToast('取り込みに失敗しました。通信環境を確認してください');
+    } finally {
+      importBtn.disabled = false;
+    }
+  });
+}
+
 // ============================================================
 // Views
 // ============================================================
@@ -146,6 +193,7 @@ tabNav.addEventListener('click', (e) => {
 // ============================================================
 onAuthChange((user) => {
   prefNotes.setUser(user ? user.uid : null);
+  champ.setUser(user ? user.uid : null);
   if (unsub) {
     unsub();
     unsub = null;

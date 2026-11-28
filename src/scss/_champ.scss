@@ -1,0 +1,486 @@
+// ===== マイ一番（旧アプリ「一番調味」を統合） =====
+$color-rank-1: #d4a017;
+$color-rank-2: #9aa0a6;
+$color-rank-3: #b0713a;
+
+.genre-tabs {
+  display: flex;
+  gap: $spacing-sm;
+  overflow-x: auto;
+  padding-bottom: $spacing-xs;
+  -webkit-overflow-scrolling: touch;
+}
+
+.genre-tab {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: $spacing-xs;
+  min-height: 40px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: $color-surface;
+  border: 1px solid $color-border;
+  font-size: $font-size-sm;
+  font-weight: 600;
+  color: $color-text-muted;
+  white-space: nowrap;
+
+  &__icon {
+    font-size: 16px;
+  }
+
+  &.is-active {
+    background: $color-accent;
+    border-color: $color-accent;
+    color: #fff;
+  }
+}
+
+.pref-form-card {
+  background: $color-surface;
+  border-radius: $radius-lg;
+  padding: $spacing-md;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+// ===== マイ一番（自分の一番に新しく買った物が挑戦する）=====
+$champ-win: $color-gold-ink; // 文字にも使うので、くらべ会の濃い金色にして読みやすくする
+
+.section__title--sm {
+  font-size: $font-size-base;
+}
+
+.champ-row {
+  display: flex;
+  gap: $spacing-sm;
+  align-items: center;
+
+  input[type="text"] {
+    flex: 1;
+    min-width: 0;
+    padding: 10px 12px;
+    border-radius: $radius-sm;
+    border: 1px solid $color-border;
+    background: $color-surface;
+  }
+
+  .btn {
+    flex-shrink: 0;
+  }
+}
+
+.champ-genre-form {
+  margin-top: $spacing-sm;
+}
+
+.champ-delete {
+  padding: 4px 2px;
+  color: $color-text-muted;
+  font-size: $font-size-xs;
+  text-decoration: underline;
+
+  &:hover {
+    color: $color-danger;
+  }
+}
+
+.champ-card {
+  position: relative;
+  margin-bottom: $spacing-md;
+  padding: $spacing-md;
+  border-radius: $radius-lg;
+  background: $color-surface;
+  border: 1px solid $color-border;
+
+  &__label {
+    margin-bottom: $spacing-sm;
+    font-size: $font-size-xs;
+    font-weight: 700;
+    color: $color-text-muted;
+  }
+
+  &--champion {
+    display: flex;
+    align-items: center;
+    gap: $spacing-md;
+    border-color: $champ-win;
+    background: linear-gradient(0deg, rgba(212, 160, 23, 0.07), rgba(212, 160, 23, 0.07)), $color-surface;
+
+    .champ-card__label {
+      margin-bottom: 2px;
+      color: $champ-win;
+    }
+  }
+
+  &__main {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__name {
+    font-size: $font-size-lg;
+    font-weight: 800;
+    word-break: break-word;
+  }
+
+  &__meta {
+    margin-top: 2px;
+    font-size: $font-size-xs;
+    color: $color-text-muted;
+  }
+
+  .form-field {
+    margin-bottom: $spacing-md;
+  }
+
+  textarea {
+    width: 100%;
+    min-height: 64px;
+    padding: 10px 12px;
+    border-radius: $radius-sm;
+    border: 1px solid $color-border;
+    resize: vertical;
+  }
+
+  input[type="text"] {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: $radius-sm;
+    border: 1px solid $color-border;
+  }
+
+  .champ-row input[type="text"] {
+    width: auto;
+  }
+}
+
+.champ-crown {
+  flex-shrink: 0;
+  color: $champ-win;
+
+  svg {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+.champ-hint {
+  font-size: $font-size-xs;
+  color: $color-text-muted;
+  margin-top: $spacing-xs;
+}
+
+.champ-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: $spacing-sm;
+}
+
+.champ-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 6px 4px 12px;
+  border-radius: 999px;
+  background: $color-surface-2;
+  font-size: $font-size-sm;
+  font-weight: 700;
+
+  button {
+    padding: 0 6px;
+    color: $color-text-muted;
+    font-size: $font-size-base;
+    line-height: 1;
+
+    &:hover {
+      color: $color-danger;
+    }
+  }
+}
+
+.champ-suggest {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: $spacing-sm;
+  font-size: $font-size-xs;
+  color: $color-text-muted;
+
+  &__btn {
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px dashed $color-border;
+    color: $color-text-muted;
+    font-size: $font-size-xs;
+    font-weight: 700;
+
+    &:hover {
+      color: $color-accent;
+      border-color: $color-accent;
+    }
+  }
+}
+
+// 対戦カード（王者 VS 挑戦者）
+.champ-vs {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+  margin-bottom: $spacing-md;
+  padding: $spacing-sm $spacing-md;
+  border-radius: $radius-md;
+  background: $color-surface-2;
+  font-weight: 800;
+  font-size: $font-size-sm;
+
+  &__side {
+    flex: 1;
+    min-width: 0;
+    text-align: center;
+    word-break: break-word;
+    color: $champ-win;
+
+    &--challenger {
+      color: $color-accent;
+    }
+  }
+
+  &__mark {
+    flex-shrink: 0;
+    font-size: $font-size-xs;
+    color: $color-text-muted;
+  }
+}
+
+.champ-picks {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-sm;
+  margin-bottom: $spacing-sm;
+}
+
+.champ-pick {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+
+  &__label {
+    flex: 0 0 5.5em;
+    min-width: 0;
+    font-size: $font-size-sm;
+    font-weight: 700;
+    word-break: break-word;
+  }
+
+  &__group {
+    flex: 1;
+    display: flex;
+    gap: 4px;
+  }
+
+  &__btn {
+    flex: 1;
+    padding: 8px 4px;
+    border-radius: $radius-sm;
+    border: 1px solid $color-border;
+    background: $color-surface;
+    color: $color-text-muted;
+    font-size: $font-size-xs;
+    font-weight: 700;
+    white-space: nowrap;
+
+    &.is-active {
+      color: #fff;
+      border-color: transparent;
+    }
+
+    &--champion.is-active {
+      background: $champ-win;
+    }
+
+    &--challenger.is-active {
+      background: $color-accent;
+    }
+
+    &--draw.is-active {
+      background: $color-text-muted;
+    }
+  }
+}
+
+.champ-tally {
+  margin-bottom: $spacing-md;
+  text-align: center;
+  font-size: $font-size-sm;
+  color: $color-text-muted;
+
+  strong {
+    font-size: $font-size-lg;
+    color: $color-text;
+  }
+}
+
+.champ-winner {
+  display: flex;
+  gap: $spacing-sm;
+
+  &__btn {
+    flex: 1;
+    padding: 12px 8px;
+    border-radius: $radius-md;
+    border: 2px solid $color-border;
+    background: $color-surface;
+    color: $color-text-muted;
+    font-size: $font-size-sm;
+    font-weight: 800;
+
+    &.is-active {
+      border-color: $champ-win;
+      background: $champ-win;
+      color: #fff;
+    }
+
+    &--challenger.is-active {
+      border-color: $color-accent;
+      background: $color-accent;
+    }
+  }
+}
+
+// 対戦履歴
+.champ-history {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-sm;
+
+  &__card {
+    padding: $spacing-sm $spacing-md;
+    border-radius: $radius-md;
+    background: $color-surface;
+    border: 1px solid $color-border;
+  }
+
+  &__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 2px;
+  }
+
+  &__date {
+    font-size: $font-size-xs;
+    color: $color-text-muted;
+  }
+
+  &__title {
+    font-size: $font-size-sm;
+    font-weight: 800;
+    word-break: break-word;
+
+    span {
+      font-size: $font-size-xs;
+      font-weight: 600;
+      color: $color-text-muted;
+    }
+  }
+
+  &__results {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 6px;
+  }
+
+  &__note {
+    margin-top: 6px;
+    font-size: $font-size-xs;
+    color: $color-text-muted;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+}
+
+.champ-badge {
+  padding: 1px 8px;
+  border-radius: 999px;
+  color: #fff;
+  font-size: $font-size-xs;
+  font-weight: 700;
+
+  &--champion {
+    background: $champ-win;
+  }
+
+  &--challenger {
+    background: $color-accent;
+  }
+}
+
+.champ-result {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: $color-surface-2;
+  font-size: $font-size-xs;
+  color: $color-text-muted;
+
+  &--champion {
+    color: $champ-win;
+  }
+
+  &--challenger {
+    color: $color-accent;
+  }
+}
+
+.champ-pref-hint {
+  margin-top: $spacing-sm;
+  font-size: $font-size-xs;
+  color: $color-text-muted;
+}
+
+.champ-import {
+  margin-top: $spacing-xl;
+
+  &__summary {
+    min-height: 36px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    font-size: $font-size-sm;
+    font-weight: 700;
+    color: $color-text-muted;
+  }
+
+  .pref-lead {
+    margin: $spacing-sm 0 $spacing-md;
+  }
+
+  &__file {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-xs;
+    font-size: $font-size-sm;
+    font-weight: 700;
+    margin-bottom: $spacing-sm;
+
+    input { font-size: $font-size-sm; min-height: 36px; }
+  }
+
+  textarea {
+    width: 100%;
+    margin-bottom: $spacing-sm;
+  }
+
+  &__btn {
+    width: 100%;
+  }
+}
+
+// タップしやすさ（36px以上）
+.champ-delete,
+.champ-suggest__btn {
+  min-height: 36px;
+}
