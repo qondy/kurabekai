@@ -5,6 +5,7 @@
 @import 'memo';
 @import 'wakuwaku';
 @import 'champ';
+@import 'souieba';
 
 :root {
   --waku-accent: #b7950b;
@@ -22,4 +23,9 @@
   input, textarea, select {
     font-size: 16px !important;
   }
+}
+
+// 「そういえば、これ」カード
+:root {
+  --souieba-accent: #8a6500;
 }

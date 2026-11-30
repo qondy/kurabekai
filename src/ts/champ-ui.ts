@@ -5,6 +5,7 @@ import {
   MAX_GENRES, MAX_GENRE_NAME, MAX_CRITERIA, MAX_CRITERION, MAX_ITEM_NAME, MAX_NOTE,
 } from './champ';
 import { track } from './analytics';
+import { daysAgoOf, olderThan, renderSouieba, resetSouieba } from './souieba';
 
 // 「マイ一番」の画面部分（index.html の #champ-view とセットで動く）
 
@@ -267,7 +268,37 @@ export function initChamp(deps: ChampDeps): ChampApi {
       ${historyHtml()}`;
   }
 
+  // 30日以上、一番のままのジャンルを、1日1件だけ聞き返す
+  function renderRecall(): void {
+    const box = document.getElementById('souieba-box');
+    if (!box || !uid) return;
+    const sinceOf = (g: ChampGenre): number => g.champion?.since?.toMillis() ?? 0;
+    renderSouieba({
+      box,
+      storageKey: `kurabekai-souieba:${uid}`,
+      heading: 'そういえば、この一番、今もいちばん？',
+      items: genres.filter((g) => g.champion && olderThan(sinceOf(g), 30)),
+      idOf: (g) => g.id,
+      view: (g) => ({
+        title: g.champion?.name ?? '',
+        meta: [g.name, `${daysAgoOf(sinceOf(g))}日前から一番`, (g.champion?.streak ?? 1) > 1 ? `${g.champion?.streak}連勝中` : ''].filter(Boolean).join(' ・ '),
+      }),
+      actions: [
+        { label: '今も一番', track: 'souieba_still', primary: true, run: () => '揺るがない一番があるのは、いいことです。' },
+        {
+          label: '挑戦させる',
+          track: 'souieba_challenge',
+          run: (g) => {
+            select(g.id);
+            return `「${g.name}」を開きました。下の「挑戦する」に、最近買った物を入れてみましょう。`;
+          },
+        },
+      ],
+    });
+  }
+
   function render(): void {
+    renderRecall();
     renderTabs();
     renderDetail();
   }
@@ -510,6 +541,7 @@ export function initChamp(deps: ChampDeps): ChampApi {
       selectedId = null;
       matchesGenreId = null;
       resetDrafts();
+      resetSouieba(document.getElementById('souieba-box'));
       loginSectionEl.classList.toggle('hidden', !!nextUid);
       appEl.classList.toggle('hidden', !nextUid);
       if (!nextUid) {
